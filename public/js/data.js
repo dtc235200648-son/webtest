@@ -43,7 +43,7 @@ const DEFAULT_SERVICES = [
     category: "Chăm sóc",
     price: 60000,
     duration: 25,
-    description: "Khăn nóng làm mềm râu, cạo êm ái bằng dao cạo chuyên dụng sát da không rát, dưỡng da sau cạo với tinh dầu bạc hà sảng khoái.",
+    description: "Khăn nóng làm mềm râu, cạo êm ái sát da không rát, dưỡng da sau cạo với tinh dầu bạc hà sảng khoái.",
     image: "images/caorau.png"
   },
   {
@@ -162,7 +162,6 @@ class BarberStorage {
   }
 
   init() {
-    // Luôn cập nhật danh sách dịch vụ và thợ mới nhất khi tải trang
     localStorage.setItem("barber_services", JSON.stringify(DEFAULT_SERVICES));
     localStorage.setItem("barber_stylists", JSON.stringify(DEFAULT_STYLISTS));
 
@@ -175,26 +174,54 @@ class BarberStorage {
       localStorage.setItem("barber_appointments", JSON.stringify(DEFAULT_APPOINTMENTS));
     }
 
-    // Tự động gọi API từ Render để đồng bộ giá & lịch hẹn mới nhất từ Cloud
+    // Tự động kéo dữ liệu mới nhất từ Neon PostgreSQL khi mở hoặc F5 trang
     this.syncFromCloud();
+
+    // Gắn đồng bộ Cloud mỗi khi người dùng bấm nút "Làm mới" trên trang Admin
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (btn && btn.textContent && btn.textContent.includes("Làm mới") && !btn.dataset.autoSyncing) {
+        this.syncFromCloud();
+      }
+    });
+  }
+
+  triggerUIRefresh() {
+    const run = () => {
+      if (typeof window.renderServices === "function") window.renderServices();
+      if (typeof window.renderAppointments === "function") window.renderAppointments();
+      if (typeof window.renderDashboard === "function") window.renderDashboard();
+      if (typeof window.loadAppointments === "function") window.loadAppointments();
+
+      const buttons = Array.from(document.querySelectorAll("button"));
+      const refreshBtn = buttons.find(b => b.textContent && b.textContent.includes("Làm mới"));
+      if (refreshBtn && !refreshBtn.dataset.autoSyncing) {
+        refreshBtn.dataset.autoSyncing = "1";
+        refreshBtn.click();
+        setTimeout(() => { delete refreshBtn.dataset.autoSyncing; }, 500);
+      }
+    };
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", run, { once: true });
+    } else {
+      run();
+    }
   }
 
   async syncFromCloud() {
     try {
       // 1. Đồng bộ dịch vụ
-      const resServices = await fetch(`${API_BASE_URL}/services`);
+      const resServices = await fetch(`${API_BASE_URL}/services`, { cache: "no-store" });
       if (resServices.ok) {
         const json = await resServices.json();
         if (json.success && Array.isArray(json.data) && json.data.length > 0) {
           localStorage.setItem("barber_services", JSON.stringify(json.data));
-          if (typeof window.renderServices === "function") {
-            window.renderServices();
-          }
         }
       }
 
-      // 2. Đồng bộ lịch hẹn cho trang khách & trang Admin
-      const resAppts = await fetch(`${API_BASE_URL}/appointments`);
+      // 2. Đồng bộ lịch hẹn từ Neon PostgreSQL
+      const resAppts = await fetch(`${API_BASE_URL}/appointments`, { cache: "no-store" });
       if (resAppts.ok) {
         const jsonAppts = await resAppts.json();
         if (jsonAppts.success && Array.isArray(jsonAppts.data) && jsonAppts.data.length > 0) {
@@ -215,10 +242,7 @@ class BarberStorage {
             createdAt: a.createdAt || a.created_at || new Date().toISOString()
           }));
           localStorage.setItem("barber_appointments", JSON.stringify(normalized));
-
-          // Bấm ngầm nút "Làm mới" trên trang Admin (nếu đang mở admin.html) để vẽ lại bảng & biểu đồ
-          const refreshBtn = document.querySelector("button[onclick*='refresh'], button[onclick*='render'], #refreshBtn");
-          if (refreshBtn) refreshBtn.click();
+          this.triggerUIRefresh();
         }
       }
     } catch (err) {
@@ -246,8 +270,14 @@ class BarberStorage {
     fetch(`${API_BASE_URL}/appointments`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      keepalive: true,
       body: JSON.stringify(appointment)
-    }).catch(err => console.warn("Lỗi đồng bộ đặt lịch lên Cloud:", err));
+    })
+      .then(res => res.json())
+      .then(data => {
+        if (!data.success) console.error("Lỗi lưu lịch lên Neon:", data.message);
+      })
+      .catch(err => console.warn("Lỗi kết nối Cloud khi đặt lịch:", err));
 
     return appointment;
   }
@@ -261,8 +291,9 @@ class BarberStorage {
       fetch(`${API_BASE_URL}/appointments/${id}/status`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
+        keepalive: true,
         body: JSON.stringify({ status: newStatus })
-      }).catch(() => {});
+      }).catch(err => console.warn("Lỗi cập nhật trạng thái lên Cloud:", err));
       return item;
     }
     return null;
@@ -273,8 +304,9 @@ class BarberStorage {
     list = list.filter(a => a.id !== id);
     localStorage.setItem("barber_appointments", JSON.stringify(list));
     fetch(`${API_BASE_URL}/appointments/${id}`, {
-      method: "DELETE"
-    }).catch(() => {});
+      method: "DELETE",
+      keepalive: true
+    }).catch(err => console.warn("Lỗi xóa lịch trên Cloud:", err));
     return true;
   }
 
@@ -299,13 +331,4 @@ class BarberStorage {
   }
 
   resetDefaults() {
-    localStorage.setItem("barber_services", JSON.stringify(DEFAULT_SERVICES));
-    localStorage.setItem("barber_stylists", JSON.stringify(DEFAULT_STYLISTS));
-    localStorage.setItem("barber_appointments", JSON.stringify(DEFAULT_APPOINTMENTS));
-  }
-}
-
-// Global instance
-window.barberStorage = new BarberStorage();
-window.TIME_SLOTS = TIME_SLOTS;
-window.getTodayString = getTodayString;
+    localStorage.setItem("barber_services", JSON.
