@@ -1,4 +1,6 @@
 const API_BASE_URL = "https://webtest-r59d.onrender.com/api";
+localStorage.setItem("barber_stylists", JSON.stringify(DEFAULT_STYLISTS));
+
 
 const DEFAULT_SERVICES = [
   {
