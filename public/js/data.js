@@ -1,7 +1,5 @@
 const API_BASE_URL = "https://webtest-r59d.onrender.com/api";
 
-
-
 const DEFAULT_SERVICES = [
   {
     id: "srv-1",
@@ -135,7 +133,7 @@ const DEFAULT_APPOINTMENTS = [
     services: ["Cắt Tóc Tạo Kiểu Barber", "Uốn Tóc Thời Thượng"],
     date: getTodayString(0),
     time: "10:00",
-    totalPrice: 430000,
+    totalPrice: 370000,
     status: "in-progress",
     notes: "Uốn sóng nhẹ tự nhiên",
     createdAt: new Date(Date.now() - 3600000 * 3).toISOString()
@@ -151,7 +149,7 @@ const DEFAULT_APPOINTMENTS = [
     services: ["Cắt Tóc Tạo Kiểu Barber"],
     date: getTodayString(0),
     time: "14:15",
-    totalPrice: 150000,
+    totalPrice: 90000,
     status: "confirmed",
     notes: "Cắt sát chân taper fade",
     createdAt: new Date(Date.now() - 3600000 * 1).toISOString()
@@ -164,19 +162,9 @@ class BarberStorage {
   }
 
   init() {
-    // Luôn đồng bộ lại bảng giá mới nhất từ DEFAULT_SERVICES khi tải trang
+    // Luôn cập nhật danh sách dịch vụ và thợ mới nhất khi tải trang
     localStorage.setItem("barber_services", JSON.stringify(DEFAULT_SERVICES));
-
-    try {
-      const stored = JSON.parse(localStorage.getItem("barber_stylists") || "[]");
-      const son = stored.find(s => s && s.name === "Sơn");
-      const duc = stored.find(s => s && s.name === "Đức bếch khăm");
-      if (!son || !son.role || !son.role.includes("Chủ tiệm") || !duc || !duc.avatar || !duc.avatar.includes("duc-beckham.jpg") || stored.length !== 3) {
-        localStorage.setItem("barber_stylists", JSON.stringify(DEFAULT_STYLISTS));
-      }
-    } catch (e) {
-      localStorage.setItem("barber_stylists", JSON.stringify(DEFAULT_STYLISTS));
-    }
+    localStorage.setItem("barber_stylists", JSON.stringify(DEFAULT_STYLISTS));
 
     try {
       const storedAppts = JSON.parse(localStorage.getItem("barber_appointments") || "[]");
@@ -225,7 +213,6 @@ class BarberStorage {
     list.unshift(appointment);
     localStorage.setItem("barber_appointments", JSON.stringify(list));
 
-    // Đẩy lịch hẹn lên Backend Render
     fetch(`${API_BASE_URL}/appointments`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
