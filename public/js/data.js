@@ -258,7 +258,7 @@ class BarberStorage {
     if (item) {
       item.status = newStatus;
       localStorage.setItem("barber_appointments", JSON.stringify(list));
-      fetch(`${API_BASE_URL}/appointments/${id}`, {
+      fetch(`${API_BASE_URL}/appointments/${id}/status`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: newStatus })
