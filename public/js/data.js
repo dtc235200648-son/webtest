@@ -274,7 +274,36 @@ class BarberStorage {
     localStorage.setItem("barber_appointments", JSON.stringify(DEFAULT_APPOINTMENTS));
   }
 }
+async syncFromCloud() {
+    try {
+      // 1. Đồng bộ danh sách dịch vụ
+      const resServices = await fetch(`${API_BASE_URL}/services`);
+      if (resServices.ok) {
+        const jsonServices = await resServices.json();
+        if (jsonServices.success && Array.isArray(jsonServices.data) && jsonServices.data.length > 0) {
+          localStorage.setItem("barber_services", JSON.stringify(jsonServices.data));
+          if (typeof window.renderServices === "function") {
+            window.renderServices();
+          }
+        }
+      }
 
+      // 2. Đồng bộ danh sách lịch hẹn cho cả trang khách và trang Admin
+      const resAppts = await fetch(`${API_BASE_URL}/appointments`);
+      if (resAppts.ok) {
+        const jsonAppts = await resAppts.json();
+        if (jsonAppts.success && Array.isArray(jsonAppts.data)) {
+          localStorage.setItem("barber_appointments", JSON.stringify(jsonAppts.data));
+          // Tự động vẽ lại bảng trên admin.html nếu trang quản trị đang mở
+          if (typeof window.renderAppointments === "function") window.renderAppointments();
+          if (typeof window.renderAdminDashboard === "function") window.renderAdminDashboard();
+          if (typeof window.loadAppointments === "function") window.loadAppointments();
+        }
+      }
+    } catch (err) {
+      console.warn("Đang chạy chế độ dự phòng LocalStorage:", err);
+    }
+  }
 // Global instance
 window.barberStorage = new BarberStorage();
 window.TIME_SLOTS = TIME_SLOTS;
