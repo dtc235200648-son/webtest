@@ -44,7 +44,7 @@ const DEFAULT_SERVICES = [
     price: 60000,
     duration: 25,
     description: "Khăn nóng làm mềm râu, cạo êm ái bằng dao cạo chuyên dụng sát da không rát, dưỡng da sau cạo với tinh dầu bạc hà sảng khoái.",
-    image: "https://images.unsplash.com/photo-1512690459411-b9245aed614b?auto=format&fit=crop&w=600&q=80"
+    image: "images/caorau.png"
   },
   {
     id: "srv-6",
