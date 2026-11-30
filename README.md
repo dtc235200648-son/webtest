@@ -41,8 +41,6 @@ textAI/
 │   ├── render.yaml               # Render Blueprint (Infrastructure-as-Code)
 │   ├── Dockerfile                # Docker containerization
 │   └── vercel.json               # Vercel Deployment rules
-├── BAO_CAO_MINI_PROJECT.md       # BÁO CÁO TOÀN DIỆN 07 PHẦN (Chuẩn 20 trang A4 theo đúng format yêu cầu)
-├── SLIDE_THUYET_TRINH_OUTLINE.md # Đề cương 10 Slides & Kịch bản Live Demo 5 phút
 └── README.md                     # Tài liệu hướng dẫn sử dụng
 ```
 
@@ -79,9 +77,3 @@ textAI/
 2. Chọn thư mục dự án và nhấn **Deploy**.
 3. Bạn sẽ nhận được đường link website chính thức dạng: `https://barber-booking-app.vercel.app` để báo cáo với giảng viên!
 
----
-
-## 📄 TÀI LIỆU BÁO CÁO & SLIDE THUYẾT TRÌNH
-
-* File báo cáo chi tiết 07 phần chuẩn học thuật: [BAO_CAO_MINI_PROJECT.md](file:///c:/Users/Tuong/Desktop/textAI/BAO_CAO_MINI_PROJECT.md)
-* File kịch bản thuyết trình và Demo trước hội đồng: [SLIDE_THUYET_TRINH_OUTLINE.md](file:///c:/Users/Tuong/Desktop/textAI/SLIDE_THUYET_TRINH_OUTLINE.md)
