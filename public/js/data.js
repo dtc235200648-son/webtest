@@ -5,7 +5,7 @@ const DEFAULT_SERVICES = [
     id: "srv-1",
     name: "Cắt Tóc Tạo Kiểu Barber",
     category: "Cắt tóc",
-    price: 90000,
+    price: 150000,
     duration: 35,
     description: "Tư vấn kiểu tóc phù hợp khuôn mặt (Fade, Undercut, Mullet, Sidepart), cạo viền sắc nét và sấy tạo kiểu bằng sáp cao cấp.",
     image: "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=600&q=80"
