@@ -330,5 +330,14 @@ class BarberStorage {
     return null;
   }
 
-  resetDefaults() {
-    localStorage.setItem("barber_services", JSON.
+resetDefaults() {
+    localStorage.setItem("barber_services", JSON.stringify(DEFAULT_SERVICES));
+    localStorage.setItem("barber_stylists", JSON.stringify(DEFAULT_STYLISTS));
+    localStorage.setItem("barber_appointments", JSON.stringify(DEFAULT_APPOINTMENTS));
+  }
+}
+
+// Global instance
+window.barberStorage = new BarberStorage();
+window.TIME_SLOTS = TIME_SLOTS;
+window.getTodayString = getTodayString;
