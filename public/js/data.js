@@ -1,4 +1,4 @@
-
+const API_BASE_URL = "https://webtest-r59d.onrender.com/api";
 
 const DEFAULT_SERVICES = [
   {
@@ -133,7 +133,7 @@ const DEFAULT_APPOINTMENTS = [
     services: ["Cắt Tóc Tạo Kiểu Barber", "Uốn Tóc Thời Thượng"],
     date: getTodayString(0),
     time: "10:00",
-    totalPrice: 370000,
+    totalPrice: 430000,
     status: "in-progress",
     notes: "Uốn sóng nhẹ tự nhiên",
     createdAt: new Date(Date.now() - 3600000 * 3).toISOString()
@@ -149,7 +149,7 @@ const DEFAULT_APPOINTMENTS = [
     services: ["Cắt Tóc Tạo Kiểu Barber"],
     date: getTodayString(0),
     time: "14:15",
-    totalPrice: 90000,
+    totalPrice: 150000,
     status: "confirmed",
     notes: "Cắt sát chân taper fade",
     createdAt: new Date(Date.now() - 3600000 * 1).toISOString()
@@ -162,7 +162,9 @@ class BarberStorage {
   }
 
   init() {
-    // Force check: Ensure Sơn has role "Chủ tiệm" and stylists have updated photos
+    // Luôn đồng bộ lại bảng giá mới nhất từ DEFAULT_SERVICES khi tải trang
+    localStorage.setItem("barber_services", JSON.stringify(DEFAULT_SERVICES));
+
     try {
       const stored = JSON.parse(localStorage.getItem("barber_stylists") || "[]");
       const son = stored.find(s => s && s.name === "Sơn");
@@ -175,22 +177,32 @@ class BarberStorage {
     }
 
     try {
-      const storedServices = JSON.parse(localStorage.getItem("barber_services") || "[]");
-      const srv4 = storedServices.find(s => s && s.id === "srv-4");
-      if (!srv4 || srv4.image.includes("517832606589")) {
-        localStorage.setItem("barber_services", JSON.stringify(DEFAULT_SERVICES));
-      }
-    } catch (e) {
-      localStorage.setItem("barber_services", JSON.stringify(DEFAULT_SERVICES));
-    }
-
-    try {
       const storedAppts = JSON.parse(localStorage.getItem("barber_appointments") || "[]");
       if (!storedAppts.length || storedAppts.some(a => a.stylistName && a.stylistName.includes("Alex Tuấn"))) {
         localStorage.setItem("barber_appointments", JSON.stringify(DEFAULT_APPOINTMENTS));
       }
     } catch (e) {
       localStorage.setItem("barber_appointments", JSON.stringify(DEFAULT_APPOINTMENTS));
+    }
+
+    // Tự động gọi API từ Render để đồng bộ giá & lịch hẹn mới nhất từ Cloud
+    this.syncFromCloud();
+  }
+
+  async syncFromCloud() {
+    try {
+      const resServices = await fetch(`${API_BASE_URL}/services`);
+      if (resServices.ok) {
+        const json = await resServices.json();
+        if (json.success && Array.isArray(json.data) && json.data.length > 0) {
+          localStorage.setItem("barber_services", JSON.stringify(json.data));
+          if (typeof window.renderServices === "function") {
+            window.renderServices();
+          }
+        }
+      }
+    } catch (err) {
+      console.warn("Đang chạy chế độ dự phòng LocalStorage:", err);
     }
   }
 
@@ -210,6 +222,14 @@ class BarberStorage {
     const list = this.getAppointments();
     list.unshift(appointment);
     localStorage.setItem("barber_appointments", JSON.stringify(list));
+
+    // Đẩy lịch hẹn lên Backend Render
+    fetch(`${API_BASE_URL}/appointments`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(appointment)
+    }).catch(err => console.warn("Lỗi đồng bộ đặt lịch lên Cloud:", err));
+
     return appointment;
   }
 
@@ -219,6 +239,11 @@ class BarberStorage {
     if (item) {
       item.status = newStatus;
       localStorage.setItem("barber_appointments", JSON.stringify(list));
+      fetch(`${API_BASE_URL}/appointments/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: newStatus })
+      }).catch(() => {});
       return item;
     }
     return null;
@@ -228,6 +253,9 @@ class BarberStorage {
     let list = this.getAppointments();
     list = list.filter(a => a.id !== id);
     localStorage.setItem("barber_appointments", JSON.stringify(list));
+    fetch(`${API_BASE_URL}/appointments/${id}`, {
+      method: "DELETE"
+    }).catch(() => {});
     return true;
   }
 
