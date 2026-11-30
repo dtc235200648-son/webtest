@@ -86,7 +86,7 @@ const DEFAULT_STYLISTS = [
     role: "Creative Barber & Colorist",
     rating: 4.5,
     reviewsCount: 380,
-    avatar: "images/hung-hamet.png",
+    avatar: "images/hunghamet2.jpg",
     experience: "6 năm kinh nghiệm",
     specialty: "Taper Fade sắc nét, Modern Mullet cá tính, Uốn sóng Texture thịnh hành",
     status: "available"
