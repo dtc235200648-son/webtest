@@ -1,11 +1,8 @@
 # THE GENTLEMAN BARBER - HỆ THỐNG ĐẶT LỊCH HẸN VÀ QUẢN TRỊ SALON TRỰC TUYẾN
-> **Đồ án môn học / Mini Project:** Điện toán Đám mây (Cloud Computing) & Phân tích Thiết kế Hệ thống  
+> **Mini Project:** Điện toán Đám mây (Cloud Computing) & Phân tích Thiết kế Hệ thống  
 > **Nền tảng Cloud triển khai:** Vercel (Frontend CDN) + Render.com (Backend API) + Neon.tech (PostgreSQL Database)  
 > **Chi phí vận hành:** 0 VNĐ (Hoàn toàn nằm trong Free-tier, an toàn không cần quẹt thẻ tín dụng)
 
----
-
-## 🌟 CÁC TÍNH NĂNG NỔI BẬT ĐÁP ỨNG ĐÚNG YÊU CẦU ĐỒ ÁN
 
 1. **Không phải web tĩnh đơn thuần:**
    - Đầy đủ quy trình phân tích thiết kế hệ thống (Use Case, ERD 5 bảng chuẩn hóa 3NF, Biểu đồ luồng trạng thái).
@@ -75,5 +72,5 @@ textAI/
 ### Bước 3: Deploy Frontend lên Vercel (1 phút)
 1. Truy cập [https://vercel.com](https://vercel.com) -> Đăng nhập GitHub -> Nhấn **Import Project**.
 2. Chọn thư mục dự án và nhấn **Deploy**.
-3. Bạn sẽ nhận được đường link website chính thức dạng: `https://barber-booking-app.vercel.app` để báo cáo với giảng viên!
+3. Bạn sẽ nhận được đường link website chính thức dạng: `https://barber-booking-app.vercel.app`
 
